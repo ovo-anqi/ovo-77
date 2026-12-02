@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>黑市交易 · OVO 安全基地</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #000000;
+    color: #FFFFFF;
+    font-family: 'Courier New', Courier, monospace;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    padding: 22px 16px 60px;
+    font-size: clamp(0.82rem, 3.2vw, 0.9rem);
+    line-height: 1.7;
+  }
+
+  .status {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    font-size: 0.76rem;
+    color: #888888;
+  }
+  .status .title { color: #00ff00; }
+  .status .credits { color: #ff4d4d; }
+  .divider {
+    max-width: 900px;
+    margin: 10px auto 0;
+    border: 0;
+    border-top: 1px solid #333333;
+  }
+
+  .intro {
+    max-width: 900px;
+    margin: 18px auto 22px;
+    color: #666666;
+    font-size: 0.78rem;
+  }
+
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    position: relative;
+    border: 1px solid #333333;
+    padding: 16px 18px 16px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: #00ff00;
+    box-shadow: 0 0 18px rgba(0, 255, 0, 0.3);
+    transform: translateY(-3px);
+  }
+  .card.owned { border-color: #2a2a2a; }
+  .card.owned:hover { box-shadow: none; transform: none; border-color: #2a2a2a; }
+
+  .card .cat {
+    color: #00ff00;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .card .name {
+    color: #ffffff;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    padding-right: 60px;
+  }
+  .card .desc {
+    color: #888888;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    min-height: 2.6em;
+  }
+
+  .card .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card .price { color: #ff4d4d; font-size: 0.95rem; letter-spacing: 0.5px; }
+  .card .price small { color: #ff4d4d; font-size: 0.7rem; opacity: 0.8; }
+  .card .price.poor { opacity: 0.45; }
+
+  .kind {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 0.66rem;
+    padding: 1px 7px;
+    border: 1px solid #666666;
+    color: #aaaaaa;
+  }
+  .kind.virtual { border-color: #00ff00; color: #00ff00; }
+
+  .buy {
+    background: transparent;
+    border: 1px solid #00ff00;
+    color: #00ff00;
+    font-family: inherit;
+    font-size: 0.78rem;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .buy:hover:not(:disabled) { background: #00ff00; color: #000000; }
+  .buy:disabled { border-color: #333333; color: #555555; cursor: default; }
+  .buy.poor { border-color: #555555; color: #888888; }
+  .buy.poor:hover { background: transparent; color: #888888; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    transform: translateX(-50%) translateY(12px);
+    border: 1px solid #00ff00;
+    background: #000000;
+    color: #00ff00;
+    font-size: 0.8rem;
+    padding: 10px 20px;
+    max-width: 90vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.deny { border-color: #ff4d4d; color: #ff4d4d; }
+
+  .foot-link { max-width: 900px; margin: 40px auto 0; text-align: center; }
+  .foot-link a {
+    color: #444444;
+    text-decoration: none;
+    border-bottom: 1px dotted #444444;
+    font-size: 0.76rem;
+  }
+  .foot-link a:hover { color: #00ff00; border-bottom-color: #00ff00; }
+
+  @media (max-width: 360px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+<meta name="description" content="用答题积分兑换实物周边与虚拟权益。OVO 公益安全基地，纯公益、零预算。">
+<meta name="keywords" content="网络安全,公益科普,防诈骗,密码安全,反诈,OVO 安全基地">
+<meta property="og:title" content="黑市交易 · OVO 安全基地">
+<meta property="og:description" content="用答题积分兑换实物周边与虚拟权益。OVO 公益安全基地，纯公益、零预算。">
+<meta property="og:type" content="website">
+</head>
+<body>
+  <noscript>
+<style>
+  .nc { max-width: 900px; margin: 0 auto; padding: 24px 16px; color: #ccc;
+        font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.9; }
+  .nc h1 { color: #00ff00; font-size: 16px; margin-bottom: 10px; font-weight: normal; }
+  .nc a { color: #00ff00; }
+</style>
+<div class="nc"><h1>黑市交易 · 积分兑换</h1>
+<p>用答题积分兑换实物周边与虚拟权益：OVO 毛绒挂件 1500 积分、“安全卫士”金属徽章 500 积分、OVO 亲笔签名照 800 积分、OVO 的抱抱 1000 积分、“防骗护身符”亚克力挂件 600 积分、“菜鸡互啄”纪念徽章 300 积分。</p>
+<p>纯公益、零预算，奖品由志愿者自筹。</p>
+<p><a href="main.html">← 返回模块导航</a></p></div>
+</noscript>
+
+  <div class="status">
+    <span class="title">&gt; 黑市交易 // 别问货源</span>
+    <span>我的积分：<span class="credits" id="credits">0</span> | 已拥有 <span id="ownedCount">0</span> 件</span>
+  </div>
+  <hr class="divider">
+
+  <div class="intro">// 用积分换装备。问就是 OVO 捡的，积分不够先去试炼场答题。</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot-link">
+    <a href="main.html">← 返回模块导航</a>
+    <a href="#" id="resetBtn" style="margin-left:18px">重置账户</a>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script src="account.js"></script>
+<script>
+(function () {
+  var PRODUCTS = [
+    { id: 'plush',         cat: '毛绒', name: 'OVO 毛绒挂件',            price: 1500, kind: '实物', desc: '支持定制名字，可线下领取。' },
+    { id: 'badge-guard',   cat: '徽章', name: '“安全卫士”金属徽章',      price: 500,  kind: '实物', desc: '限量发行，可线下领取。' },
+    { id: 'sign',          cat: '签名', name: 'OVO 亲笔签名照',          price: 800,  kind: '虚拟', desc: 'OVO 亲笔签名，电子版发送。' },
+    { id: 'hug',           cat: '互动', name: 'OVO 的抱抱',              price: 1000, kind: '虚拟', desc: 'OVO 给你一个虚拟抱抱，温暖你的心灵。' },
+    { id: 'charm',         cat: '挂件', name: '“防骗护身符”亚克力挂件',  price: 600,  kind: '实物', desc: '挂在书包上，黑客看了都摇头。' },
+    { id: 'badge-chicken', cat: '徽章', name: '“菜鸡互啄”纪念徽章',      price: 300,  kind: '实物', desc: '奖励给答题不及格的你。' }
+  ];
+
+  var grid = document.getElementById('grid');
+  var creditsEl = document.getElementById('credits');
+  var ownedEl = document.getElementById('ownedCount');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function toast(text, deny) {
+    toastEl.textContent = text;
+    toastEl.className = 'toast show' + (deny ? ' deny' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = 'toast'; }, 2800);
+  }
+
+  function render() {
+    var credits = OVO.getCredits();
+    var owned = OVO.getItems();
+
+    creditsEl.textContent = credits;
+    ownedEl.textContent = Math.min(owned.length, PRODUCTS.length);
+    grid.innerHTML = '';
+
+    PRODUCTS.forEach(function (p) {
+      var has = owned.indexOf(p.id) !== -1;
+      var poor = credits < p.price;
+      var card = el('div', 'card' + (has ? ' owned' : ''));
+
+      card.appendChild(el('span', 'kind' + (p.kind === '虚拟' ? ' virtual' : ''), p.kind));
+      card.appendChild(el('div', 'cat', '[' + p.cat + ']'));
+      card.appendChild(el('div', 'name', p.name));
+      card.appendChild(el('div', 'desc', p.desc));
+
+      var foot = el('div', 'foot');
+      var price = el('div', 'price' + (poor && !has ? ' poor' : ''));
+      price.appendChild(document.createTextNode(p.price + ' '));
+      price.appendChild(el('small', null, '积分'));
+      foot.appendChild(price);
+
+      var btn = el('button', 'buy' + (poor && !has ? ' poor' : ''));
+      if (has) {
+        btn.textContent = '已拥有';
+        btn.disabled = true;
+      } else {
+        btn.textContent = '[ 兑换 ]';
+        btn.onclick = function () { redeem(p); };
+      }
+      foot.appendChild(btn);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  function redeem(p) {
+    var owned = OVO.getItems();
+    if (owned.indexOf(p.id) !== -1) return;
+
+    var left = OVO.spendCredits(p.price);
+    if (left === null) {
+      toast('OVO：积分不够。先去试炼场答题，别在这儿干瞪眼。', true);
+      return;
+    }
+    OVO.addItem(p.id);
+    render();
+    toast('OVO：别弄丢了，OVO 可不给你补发。剩余 ' + left + ' 积分。');
+  }
+
+  var resetBtn = document.getElementById('resetBtn');
+  var armed = false;
+  var armTimer = null;
+
+  resetBtn.onclick = function (e) {
+    e.preventDefault();
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = '再点一次，确认清空积分和已购';
+      resetBtn.style.color = '#ff4d4d';
+      if (armTimer) clearTimeout(armTimer);
+      armTimer = setTimeout(function () {
+        armed = false;
+        resetBtn.textContent = '重置账户';
+        resetBtn.style.color = '';
+      }, 4000);
+      return;
+    }
+    armed = false;
+    if (armTimer) clearTimeout(armTimer);
+    resetBtn.textContent = '重置账户';
+    resetBtn.style.color = '';
+    OVO.reset();
+    render();
+    toast('OVO：账户已清空，积分回到 ' + OVO.DEFAULT_CREDITS + '。想再买东西，去答题。');
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

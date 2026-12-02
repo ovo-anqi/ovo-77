@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>OVO 安全基地 · 模块导航</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #000000;
+    color: #FFFFFF;
+    font-family: 'Courier New', Courier, monospace;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 22px 16px 48px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .status {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    font-size: 0.78rem;
+    letter-spacing: 0.4px;
+  }
+  .status .agent { color: #ffffff; }
+  .status .meta { color: #888888; }
+
+  .divider {
+    max-width: 900px;
+    margin: 10px auto 0;
+    border: 0;
+    border-top: 1px solid #333333;
+  }
+
+  .title {
+    max-width: 900px;
+    margin: 26px auto 16px;
+    font-size: 0.95rem;
+    font-weight: normal;
+    color: #ffffff;
+    opacity: 0;
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+  .title .caret { color: #00ff00; }
+  .title .sub { display: block; margin-top: 6px; font-size: 0.75rem; color: #555555; }
+
+  .modules {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    position: relative;
+    border: 1px solid #333333;
+    padding: 16px 18px 14px;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeIn 0.5s ease-out forwards;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover,
+  .card:focus-visible {
+    border-color: #00ff00;
+    transform: translateY(-5px);
+    box-shadow: 0 0 18px rgba(0, 255, 0, 0.35);
+    outline: none;
+  }
+
+  .card .name {
+    color: #00ff00;
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    padding-right: 18px;
+  }
+  .card .name .no { color: #00ff00; }
+
+  .card .desc {
+    color: #888888;
+    font-size: 0.8rem;
+    line-height: 1.75;
+    margin-bottom: 14px;
+    word-break: break-word;
+  }
+
+  .card .tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    color: #aaaaaa;
+    border: 1px solid #444444;
+    padding: 2px 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .card .vent {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    color: #00ff00;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover .vent,
+  .card:focus-visible .vent { opacity: 1; }
+
+  .footer {
+    max-width: 900px;
+    margin: 44px auto 0;
+    text-align: center;
+    color: #444444;
+    font-size: 0.75rem;
+    line-height: 2;
+  }
+  .footer .fine {
+    color: #666666;
+    font-size: 0.7rem;
+    margin-top: 4px;
+  }
+  .footer .back {
+    display: inline-block;
+    margin-top: 14px;
+    color: #444444;
+    text-decoration: none;
+    border-bottom: 1px dotted #444444;
+  }
+  .footer .back:hover {
+    color: #00ff00;
+    border-bottom-color: #00ff00;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @media (max-width: 360px) {
+    .modules { grid-template-columns: 1fr; }
+  }
+</style>
+<meta name="description" content="OVO 公益安全基地：主线剧情、安全知识答题、战力榜、荣誉徽章、黑市兑换等模块入口。纯公益网络安全科普项目。">
+<meta name="keywords" content="网络安全,公益科普,防诈骗,密码安全,反诈,OVO 安全基地">
+<meta property="og:title" content="OVO 安全基地 · 模块导航">
+<meta property="og:description" content="OVO 公益安全基地：主线剧情、安全知识答题、战力榜、荣誉徽章、黑市兑换等模块入口。纯公益网络安全科普项目。">
+<meta property="og:type" content="website">
+</head>
+<body>
+  <noscript>
+<style>
+  .nc { max-width: 900px; margin: 0 auto; padding: 24px 16px; color: #ccc;
+        font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.9; }
+  .nc h1 { color: #00ff00; font-size: 16px; margin-bottom: 10px; font-weight: normal; }
+  .nc a { color: #00ff00; }
+</style>
+<div class="nc"><h1>OVO 安全基地 · 模块导航</h1>
+<p>纯公益网络安全科普平台，面向大学生的安全知识闯关与防诈骗教育。</p>
+<ul>
+  <li><a href="story.html">[01] 主线任务：猎手觉醒</a></li>
+  <li><a href="quiz.html">[02] 试炼场：智商碾压局（150 道安全题）</a></li>
+  <li><a href="rank.html">[03] 全服战力榜</a></li>
+  <li><a href="achievement.html">[04] 猎手荣誉室</a></li>
+  <li><a href="npc.html">[05] 人气王选举</a></li>
+  <li><a href="market.html">[06] 黑市交易（积分兑换）</a></li>
+  <li><a href="report.html">[07] 通缉令</a></li>
+  <li><a href="sucker.html">[08] 反面教材</a></li>
+</ul>
+<p>高校网络安全专业团队维护，纯公益性质。</p></div>
+</noscript>
+
+  <div class="status">
+    <span class="agent">特工代号：OVO_Explorer</span>
+    <span class="meta">信用点：<span id="credits">—</span> | 威胁等级：Lv.1 菜鸟（建议去回炉重造）</span>
+  </div>
+  <hr class="divider">
+
+  <h1 class="title">
+    <span class="caret">&gt;</span> OVO 安全基地 // 模块导航
+    <span class="sub">// 选一个进去，别在门口磨叽</span>
+  </h1>
+
+  <div class="modules">
+      <div class="card" style="animation-delay:0.2s" onclick="location.href='story.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[01]</span> 主线任务：猎手觉醒</div>
+        <p class="desc">别玩了，赶紧推剧情。OVO 已经准备好下一轮嘲讽了，你的玻璃心准备好了吗？</p>
+        <span class="tag">主线（虐心）</span>
+      </div>
+      <div class="card" style="animation-delay:0.4s" onclick="location.href='quiz.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[02]</span> 试炼场：智商碾压局</div>
+        <p class="desc">答对一题算你赢。听说 90% 的人连第一题都答不对，你的智商余额不足了吧？</p>
+        <span class="tag">送分（并没有）</span>
+      </div>
+      <div class="card" style="animation-delay:0.6s" onclick="location.href='rank.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[03]</span> 全服战力榜</div>
+        <p class="desc">看看谁在裸奔，谁又在装大尾巴狼。你能排第几？别告诉我你是倒数第一。</p>
+        <span class="tag">攀比（扎心）</span>
+      </div>
+      <div class="card" style="animation-delay:0.8s" onclick="location.href='achievement.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[04]</span> 猎手荣誉室</div>
+        <p class="desc">收集徽章，发朋友圈装逼专用。OVO 会帮你 P 图的，保证让你看起来像个安全专家。</p>
+        <span class="tag">装逼（必备）</span>
+      </div>
+      <div class="card" style="animation-delay:1.0s" onclick="location.href='npc.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[05]</span> 人气王选举</div>
+        <p class="desc">给 NPC 投票。OVO 说如果它没选上，就黑掉你的路由器，让你连不上网。</p>
+        <span class="tag">保命（必看）</span>
+      </div>
+      <div class="card" style="animation-delay:1.2s" onclick="location.href='market.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[06]</span> 黑市交易</div>
+        <p class="desc">用积分换装备。别问货源，问就是 OVO 捡的。换不到别哭，谁让你积分不够。</p>
+        <span class="tag">败家（慎重）</span>
+      </div>
+      <div class="card" style="animation-delay:1.4s" onclick="location.href='report.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[07]</span> 通缉令</div>
+        <p class="desc">抱歉，我是好人。举报那些想骗你钱的孙子，OVO 会帮你把他们挂起来示众。</p>
+        <span class="tag">正义（执行）</span>
+      </div>
+      <div class="card" style="animation-delay:1.6s" onclick="location.href='sucker.html'">
+        <span class="vent">&gt;</span>
+        <div class="name"><span class="no">[08]</span> 反面教材（原冤种榜）</div>
+        <p class="desc">年度最佳“大冤种”匿名案例展。看看是谁凭实力被骗，又是谁在反复横跳。OVO 温馨提示：上榜者请自觉面壁思过。</p>
+        <span class="tag">公开处刑</span>
+      </div>
+  </div>
+
+  <div class="footer">
+    <div>纯公益项目 | 高校网络安全专业团队维护（OVO 监工中，摸鱼者死）</div>
+    <div class="fine">本榜单数据由受害者自愿提供（被迫），如有雷同，那可能就是你。</div>
+    <a class="back" href="index.html">← 返回终端（逃跑？懦夫！）</a>
+  </div>
+
+<script src="account.js"></script>
+<script>
+  document.getElementById('credits').textContent = OVO.getCredits();
+</script>
+</body>
+</html>

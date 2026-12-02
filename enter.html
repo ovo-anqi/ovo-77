@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVO 公益安全终端 · 入口</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-size: 2rem;
+    color: #fff;
+  }
+  .cursor {
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 49%   { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+</style>
+<meta name="description" content="OVO 公益安全终端入口页。纯公益网络安全科普，由高校网络安全专业团队维护。">
+<meta name="keywords" content="网络安全,公益科普,防诈骗,密码安全,反诈,OVO 安全基地">
+<meta property="og:title" content="OVO 公益安全终端 · 入口">
+<meta property="og:description" content="OVO 公益安全终端入口页。纯公益网络安全科普，由高校网络安全专业团队维护。">
+<meta property="og:type" content="website">
+</head>
+<body>
+  <span>你刚刚打开了一个陌生链接，对吗？<span class="cursor">_</span></span>
+  <script>
+    setTimeout(function () {
+      window.location.href = 'index.html';
+    }, 4000);
+  </script>
+</body>
+</html>

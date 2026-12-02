@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="一个会骂人的网络安全科普终端：4 分钟看清自己的上网习惯，看完你会想改密码。纯公益，由高校网络安全专业团队维护。">
+<meta name="keywords" content="网络安全,公益科普,防诈骗,密码安全,反诈,OVO 安全基地">
+<meta property="og:title" content="OVO 公益安全终端">
+<meta property="og:description" content="一个会骂人的网络安全科普终端：4 分钟看清自己的上网习惯，看完你会想改密码。纯公益，由高校网络安全专业团队维护。">
+<meta property="og:type" content="website">
+<title>OVO 公益安全终端</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #000000;
+    color: #FFFFFF;
+    font-family: 'Courier New', Courier, monospace;
+    cursor: text;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    padding: 3vh 4vw 10vh;
+    font-size: clamp(0.82rem, 3.6vw, 1.05rem);
+    line-height: 1.7;
+  }
+  #screen {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .cursor {
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 49%   { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  #cmd {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    opacity: 0;
+    background: transparent;
+    color: transparent;
+    font-size: 16px;
+  }
+  ::selection { background: #FFFFFF; color: #000000; }
+</style>
+</head>
+<body>
+  <noscript>
+<style>
+  .nc { max-width: 900px; margin: 0 auto; padding: 24px 16px; color: #ccc;
+        font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.9; }
+  .nc h1 { color: #00ff00; font-size: 16px; margin-bottom: 10px; font-weight: normal; }
+  .nc a { color: #00ff00; }
+</style>
+<div class="nc"><h1>OVO 公益安全终端</h1>
+<p>一个会骂人的网络安全科普终端：看清自己的上网习惯，看完你会想改密码。</p>
+<p>密码还是生日？黑客猜 3 次就能进。免费 WiFi 见连就蹭？你的银行卡正在裸奔。验证码随便发？钱没了别哭。</p>
+<p>纯公益项目，由高校网络安全专业团队维护。</p>
+<p>继续浏览：<a href="main.html">模块导航</a> · <a href="quiz.html">安全知识答题</a> · <a href="market.html">积分兑换</a></p></div>
+</noscript>
+  <div id="screen"></div>
+  <input id="cmd" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="终端输入">
+  <script>
+  (function () {
+    var PLATFORM = 'OVO';
+    var DELAY = 300;
+
+    var screenEl = document.getElementById('screen');
+    var input = document.getElementById('cmd');
+
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.textContent = '_';
+
+    var busy = true;
+    var buffer = '';
+    var promptEl = null;
+    var bufferEl = null;
+
+    var INITIAL = [
+      '正在扫描您的网络行为...',
+      '读取浏览器历史记录... 放心，我什么都没看。我只是全都记住了。',
+      '密码强度检测... 算了，别测了，我在哭。',
+      '扫描完成。',
+      '',
+      '警告：检测到以下高危习惯：',
+      '- 密码还是生日？黑客猜3次就能进，第4次他都嫌你无聊。',
+      '- 免费WiFi见连就蹭？你的银行卡此刻正在马路上裸奔。',
+      '- 验证码随便发？钱没了别哭，哭也没用，钱不会回来找你。',
+      '- 一个密码用八个App？恭喜，你只丢一次，就全丢了。',
+      '',
+      'OVO 已就位，救援通道已开启。输入 OVO 保命——',
+      '不输也行，反正被薅秃的不是我。'
+    ];
+
+    var RESCUE = [
+      'OVO 正在接管你的设备...',
+      '[██████████] 100%',
+      '（没删你东西。顺手翻了下相册，构图一言难尽。）',
+      '',
+      '救援方案已生成，照着做，别杠：',
+      '1. 立即修改所有弱密码（字母+数字+符号，别再用你生日了，求你了）。',
+      '2. 关闭手机"自动连接WiFi"功能——免费的WiFi，从来都是最贵的那种。',
+      '3. 任何索要验证码的，直接拉黑。心软的人，余额都归零。',
+      '',
+      'OVO：看完不等于会，会了不等于做。输入 attack，我亲手黑你一次，扛住了算你狠。'
+    ];
+
+    var ATTACK = [
+      'OVO：正在模拟黑客攻击...',
+      'OVO：字典跑完了。你的密码，第 4 秒就破了。',
+      'OVO：攻击成功！你的账户现在是我的了。余额还剩 3 块 2，我也挺失望的。',
+      'OVO：别慌，这只是模拟。现在输入 defend 防住我——防不住，刚才那顿就白挨了。'
+    ];
+
+    var DEFEND = [
+      'OVO：防御成功！黑客被弹出去了。',
+      'OVO：等等...你这操作...',
+      'OVO：你该不会是哪个大厂的安全工程师吧？',
+      'OVO：这反应速度，这判断力...',
+      'OVO：刚才那个黑客已经被你吓跑了，现在正在写辞职信。',
+      '',
+      '恭喜，你已从“待宰羔羊”升级为“安全猎手”。',
+      '现在，你可以去教教身边那些还在用生日当密码的人了。',
+      '',
+      '输入 share 生成你的“安全猎手”证书。'
+    ];
+
+    var SHARE = [
+      'OVO：证书已生成！',
+      'OVO：截图发朋友圈，让朋友们看看什么叫真正的安全专家。',
+      'OVO：记得@我，OVO 会给你点赞的——就这一次，别上瘾。',
+      'OVO：顺便说一句，你的安全意识已经超过 87% 的人。剩下那 13%，正在给你发"退款链接"。',
+      '',
+      '感谢使用 ' + PLATFORM + ' 公益安全终端。',
+      '本平台由高校网络安全专业团队维护，纯公益，不收费，不收集你的数据（OVO 只是好奇）。',
+      '',
+      '输入 enter 进入网站，或关闭页面。'
+    ];
+
+    var KNOWN = ['ovo', 'attack', 'defend', 'share', 'enter', 'go', 'clear', 'restart'];
+
+    var UNKNOWN = [
+      '乖乖听OVO的话，不然有你好果子吃。',
+      '又错。你敲键盘之前，能不能先让脑子过个安检？',
+      'OVO 假装没听见。你再输一遍，我照样装。',
+      '这东西我不认识。你认识吗？不认识就对了。',
+      '要不要我帮你按？我十个手指随时待命，反正闲着也是闲着。',
+      '我数了三遍。聊了这么久，你一句正经命令都没输过，光在这儿点菜。',
+      '行，你继续瞎输。反正被薅的是你的账户，我住服务器里，不心疼。',
+      '最后通牒：OVO / attack / defend / share / enter。要不你截个图贴墙上？'
+    ];
+
+    var unknownCount = 0;
+
+    function nextUnknown() {
+      unknownCount++;
+      var msg = UNKNOWN[(unknownCount - 1) % UNKNOWN.length];
+      if (unknownCount > UNKNOWN.length) {
+        return '（第 ' + unknownCount + ' 次了，你的耐心比我的好）' + msg;
+      }
+      return msg;
+    }
+
+    var stage = 0;
+    var NEXT_CMD = ['OVO', 'attack', 'defend', 'share', 'enter'];
+
+    function needOrder() {
+      return 'OVO：跳关是吧？先把 ' + NEXT_CMD[stage] + ' 输进来。一步一步来，急是急不出安全的。';
+    }
+
+    function alreadySeen() {
+      return 'OVO：这段你刚看过了，倒带不收费，但你也不能老看回放。下一步：' + NEXT_CMD[stage] + '。';
+    }
+
+    function sleep(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function toBottom() {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    }
+
+    function appendLine(text) {
+      var el = document.createElement('div');
+      el.textContent = text === '' ? '>' : '> ' + text;
+      screenEl.insertBefore(el, cursor);
+    }
+
+    function renderBuffer() {
+      if (bufferEl) bufferEl.textContent = buffer;
+    }
+
+    async function print(lines) {
+      for (var i = 0; i < lines.length; i++) {
+        appendLine(lines[i]);
+        toBottom();
+        await sleep(DELAY);
+      }
+    }
+
+    function showPrompt() {
+      promptEl = document.createElement('div');
+      promptEl.appendChild(document.createTextNode('> '));
+      bufferEl = document.createElement('span');
+      promptEl.appendChild(bufferEl);
+      promptEl.appendChild(cursor);
+      screenEl.appendChild(promptEl);
+      buffer = '';
+      renderBuffer();
+      busy = false;
+      toBottom();
+      focusInput();
+    }
+
+    function freezePrompt(text) {
+      promptEl.textContent = '> ' + text;
+      promptEl = null;
+      bufferEl = null;
+      screenEl.appendChild(cursor);
+    }
+
+    async function boot() {
+      busy = true;
+      stage = 0;
+      screenEl.innerHTML = '';
+      screenEl.appendChild(cursor);
+      promptEl = null;
+      bufferEl = null;
+      buffer = '';
+      await print(INITIAL);
+      showPrompt();
+    }
+
+    async function submit() {
+      if (busy) return;
+      var raw = buffer;
+      var cmd = raw.trim().toLowerCase();
+      busy = true;
+      freezePrompt(raw.trim());
+
+      if (cmd !== '' && KNOWN.indexOf(cmd) === -1) {
+        await print([nextUnknown()]);
+        showPrompt();
+        return;
+      }
+
+      if (cmd === 'ovo') {
+        if (stage === 0) {
+          stage = 1;
+          await print(RESCUE);
+        } else {
+          await print([alreadySeen()]);
+        }
+      } else if (cmd === 'attack') {
+        if (stage < 1) {
+          await print([needOrder()]);
+        } else if (stage === 1) {
+          stage = 2;
+          await print(ATTACK);
+        } else {
+          await print([alreadySeen()]);
+        }
+      } else if (cmd === 'defend') {
+        if (stage < 2) {
+          await print([needOrder()]);
+        } else if (stage === 2) {
+          stage = 3;
+          await print(DEFEND);
+        } else {
+          await print([alreadySeen()]);
+        }
+      } else if (cmd === 'share') {
+        if (stage < 3) {
+          await print([needOrder()]);
+        } else if (stage === 3) {
+          stage = 4;
+          await print(SHARE);
+        } else {
+          await print([alreadySeen()]);
+        }
+      } else if (cmd === 'enter' || cmd === 'go') {
+        window.location.href = 'main.html';
+        return;
+      } else if (cmd === 'clear' || cmd === 'restart') {
+        await boot();
+        return;
+      }
+      showPrompt();
+    }
+
+    function focusInput() {
+      if (document.activeElement !== input) input.focus({ preventScroll: true });
+    }
+
+    document.addEventListener('click', focusInput);
+    document.addEventListener('touchstart', focusInput, { passive: true });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!busy) submit();
+        return;
+      }
+      if (busy) return;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        buffer = buffer.slice(0, -1);
+        renderBuffer();
+      }
+    });
+
+    input.addEventListener('input', function () {
+      if (busy) { input.value = ''; return; }
+      buffer += input.value;
+      input.value = '';
+      renderBuffer();
+    });
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

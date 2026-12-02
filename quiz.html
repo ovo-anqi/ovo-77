@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>试炼场：智商碾压局</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #000000;
+    color: #FFFFFF;
+    font-family: 'Courier New', Courier, monospace;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    padding: 3vh 18px 8vh;
+    font-size: clamp(0.82rem, 3.4vw, 1rem);
+    line-height: 1.75;
+  }
+  #app { max-width: 760px; margin: 0 auto; }
+
+  .dim { color: #555555; }
+  .green { color: #00ff00; }
+  .red { color: #ff4d4d; }
+  .gray { color: #888888; }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: #888888;
+    border-bottom: 1px solid #333333;
+    padding-bottom: 8px;
+    margin-bottom: 22px;
+  }
+
+  .q-no { color: #00ff00; font-size: 0.78rem; margin-bottom: 10px; }
+  .q-text { font-size: 1rem; margin-bottom: 20px; }
+
+  .opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid #333333;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, transform 0.15s;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: #00ff00;
+    transform: translateX(3px);
+  }
+  .opt:disabled { cursor: default; }
+  .opt .idx { color: #00ff00; margin-right: 10px; }
+  .opt.correct { border-color: #00ff00; color: #00ff00; }
+  .opt.correct .idx { color: #00ff00; }
+  .opt.wrong { border-color: #ff4d4d; color: #ff4d4d; }
+  .opt.wrong .idx { color: #ff4d4d; }
+  .opt.muted { color: #555555; border-color: #222222; }
+  .opt.muted .idx { color: #555555; }
+
+  .explain {
+    border-left: 2px solid #00ff00;
+    padding: 10px 0 10px 14px;
+    margin: 18px 0 22px;
+    color: #999999;
+    font-size: 0.84rem;
+  }
+  .explain .tag { color: #00ff00; }
+
+  .act {
+    display: inline-block;
+    border: 1px solid #00ff00;
+    color: #00ff00;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 9px 20px;
+    margin-right: 10px;
+    margin-top: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .act:hover { background: #00ff00; color: #000000; }
+  .act.ghost { border-color: #333333; color: #888888; }
+  .act.ghost:hover { background: transparent; color: #00ff00; border-color: #00ff00; }
+
+  .score { font-size: 2rem; color: #00ff00; margin: 12px 0; }
+  .verdict { color: #888888; margin-bottom: 22px; }
+  a { color: #444444; text-decoration: none; border-bottom: 1px dotted #444; font-size: 0.78rem; }
+  a:hover { color: #00ff00; border-bottom-color: #00ff00; }
+  .foot { margin-top: 40px; text-align: center; }
+</style>
+<meta name="description" content="150 道大学生活场景安全题（网络安全 / 交通安全 / 综合常识），答题赚积分，答错有 OVO 毒舌解析。">
+<meta name="keywords" content="网络安全,公益科普,防诈骗,密码安全,反诈,OVO 安全基地">
+<meta property="og:title" content="试炼场：智商碾压局 · OVO 安全基地">
+<meta property="og:description" content="150 道大学生活场景安全题（网络安全 / 交通安全 / 综合常识），答题赚积分，答错有 OVO 毒舌解析。">
+<meta property="og:type" content="website">
+</head>
+<body>
+<noscript>
+<style>
+  .nc { max-width: 900px; margin: 0 auto; padding: 24px 16px; color: #ccc;
+        font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.9; }
+  .nc h1 { color: #00ff00; font-size: 16px; margin-bottom: 10px; font-weight: normal; }
+  .nc a { color: #00ff00; }
+</style>
+<div class="nc"><h1>试炼场：智商碾压局</h1>
+<p>150 道大学生活场景安全题，覆盖网络安全、交通安全、综合常识。每轮随机抽 10 题，答对得积分，去黑市兑换周边。</p>
+<p><a href="main.html">← 返回模块导航</a></p></div>
+</noscript>
+<div id="app"></div>
+<script src="account.js"></script>
+<script>
+var QUESTIONS = [{"question":"校园邮箱收到一封“教务处”邮件，要求点链接补办学籍信息，链接显示为 http://jw.campus-edu.com.cn ，最该做的是？","options":["立即点击，怕影响毕业","不点，自己手动输入学校官网地址进教务系统核实","回复邮件问是不是真的","转发给同学帮忙看看"],"answer":1,"explanation":"多一个横杠的仿冒域名而已，自己去官网核实，别点链接。就这？","category":"网络安全"},{"question":"收到附件名为「2024奖学金名单.xlsx.exe」的邮件，双击运行后最可能发生什么？","options":["正常打开Excel看名单","自动翻译成PDF","提示格式不兼容","系统悄悄装上恶意程序"],"answer":3,"explanation":"双扩展名基本等于木马自荐信，.exe一跑就中招。建议回炉重造。","category":"网络安全"},{"question":"邮件称“校园网账号24小时内停用”，附登录页要填学号和密码，地址栏是 https://mail-campus.top ，应该？","options":["赶紧填，怕断网","填学号但密码乱写一个","关掉页面，从学校门户自己登录查看","把链接发群里问真不真"],"answer":2,"explanation":"停用通知不会把你带到陌生域名收密码，关掉自己登门户。就这？","category":"网络安全"},{"question":"一封“中奖通知”邮件称呼你“亲爱的用户”，正文错别字连篇，发件人却显示“校信息中心”，说明？","options":["是群发钓鱼邮件，模板才这么敷衍","学校群发模板本身就粗糙","邮件系统出了故障","需要回复确认身份"],"answer":0,"explanation":"群发模板、错字、泛称，三件套凑齐就是钓鱼。这也能信？","category":"网络安全"},{"question":"邮件正文只有一张图片，图片上写着“点击此处重设密码”的按钮，为什么可疑？","options":["图片邮件一定带病毒","学校不允许发图片附件","图片能绕开文字过滤，让你看不见真实链接","附件太大根本发不出去"],"answer":2,"explanation":"图片按钮藏着真链接，专绕关键词检测，别点图。建议回炉重造。","category":"网络安全"},{"question":"邮件让你“用微信扫码登录校园邮箱”，扫码后手机弹出授权页，正确做法是？","options":["直接确认，扫码最方便","看授权范围，不是官方邮箱域名一律不确认","扫完再取消也没事","只要不输密码就安全"],"answer":1,"explanation":"扫码等于把账号钥匙交出去，授权页要看域名和范围。就这？","category":"网络安全"},{"question":"群里转发的“校园卡欠费停机提醒”要求回复学号和密码进行核对，你会？","options":["回复核对一下，怕饭卡不能刷","只回复学号，密码不写","转发给室友一起核对","从不回复账号密码，自己去校园卡官方渠道查"],"answer":3,"explanation":"任何正规系统都不会要密码，回一个字都算输。建议回炉重造。","category":"网络安全"},{"question":"邮件里的链接写成 http://mail.campus.edu.cn@phish-login.top ，你实际会访问的网站是哪个？","options":["mail.campus.edu.cn","phish-login.top","两个都是同一台服务器","无法判断，要看邮件正文"],"answer":1,"explanation":"真域名要看@后面那半截，前面全是钓鱼的化妆术。就这？","category":"网络安全"},{"question":"兼职邮件说“校园卡返现，填银行卡号验证身份即到账”，这最可能是？","options":["学校刚出的新政策","需要先交手续费的正规流程","典型钓鱼，返现从不需要卡号和验证码","客服稍后会打电话来核实"],"answer":2,"explanation":"返现只要卡号加验证码？钱没到账，卡先空。建议回炉重造。","category":"网络安全"},{"question":"助学金申请邮件要求“回复本邮件并附身份证正反面照片”，你该？","options":["用学校官方申请系统提交，不在邮件里发证件照","拍照回复，越快越好","只发正面不发反面","打上马赛克再回复"],"answer":0,"explanation":"证件照进了邮箱就等于进了黑产图库，走官方系统。就这？","category":"网络安全"},{"question":"你的QQ、校园网、外卖App、游戏账号用的是同一个密码，最大风险是？","options":["记起来太累容易忘","密码太短不符合要求","一处泄露，全部账号被撞库登录","会被同学猜到"],"answer":2,"explanation":"一码通全站，泄露一次全盘沦陷，撞库比你想的快。就这？","category":"网络安全"},{"question":"密码设成“姓名拼音+出生年月日”这种组合，问题在于？","options":["太长了每次输都麻烦","这些信息在宿舍门牌和班群里人人可见，等于公开密码","含数字所以不够安全","系统不允许这种格式"],"answer":1,"explanation":"名字生日贴满门牌和班群，猜中零成本。建议回炉重造。","category":"网络安全"},{"question":"怕忘密码，你把密码写在便利贴贴在显示器边框，最直接的后果是？","options":["显示器散热会受影响","便利贴时间久了会掉","完全没有影响","路过的人、上门维修的人都能直接抄走"],"answer":3,"explanation":"这不是记密码，是公开张贴。用密码管理器不香吗？就这？","category":"网络安全"},{"question":"为了“定期改密码”，你把 Abc123! 改成 Abc123!@ ，效果如何？","options":["几乎没提升，改密工具一秒就跑完这种变体","完全达标，符合复杂度要求","太复杂了自己会忘","比原来明显更安全"],"answer":0,"explanation":"规律改密码等于没改，这种变体工具瞬间跑完。建议回炉重造。","category":"网络安全"},{"question":"在宿舍共用电脑上勾了浏览器“记住密码”，风险是？","options":["浏览器会变慢","密码会自己丢失","谁用这台电脑都能直接登进你的账号","只有管理员能看见"],"answer":2,"explanation":"共用设备记密码，等于把钥匙插在门上。就这？","category":"网络安全"},{"question":"把密码找回问题设成“我母亲的名字”，风险在哪？","options":["名字太短系统不接受","社交平台上公开的信息，熟人一查就能答对","母亲本人会不高兴","这类问题没有风险"],"answer":1,"explanation":"找回问题考的全是公开资料，等于白送重置权限。建议回炉重造。","category":"网络安全"},{"question":"把密码设成“123456”，被暴力破解大概需要多久？","options":["瞬间，字典第一条就是它","大概几天","要跑好几个月","取决于当时的网速"],"answer":0,"explanation":"这串数字在弱口令榜第一名待了很多年，秒破。就这？","category":"网络安全"},{"question":"某购物网站被拖库，而你在这站和校园邮箱用了同一个密码，接下来最该做的是？","options":["只改购物网站的密码","注销购物账号就完事","等网站发通知了再改","立刻改掉所有用过同一密码的账号，并开启两步验证"],"answer":3,"explanation":"泄露的密码会被逐个拿去试，先改全站再开两步验证。就这？","category":"网络安全"},{"question":"把密码设成“学号后六位+宿舍号”，为什么不行？","options":["数字组合看着太简单","这些信息在班群和快递单上随处可见","系统不支持这种组合","长度达不到八位"],"answer":1,"explanation":"学号宿舍号是公开信息，拼起来就是现成密码本。建议回炉重造。","category":"网络安全"},{"question":"要给几十个网站都设不同的密码还得记得住，最靠谱的做法是？","options":["全部硬背在脑子里","每个网站都用同一密码加网站名","用密码管理器生成并保存随机长密码","统一改成一个超复杂密码"],"answer":2,"explanation":"人脑记不住几十个随机串，交给密码管理器加两步验证。就这？","category":"网络安全"},{"question":"电话自称“教务处老师”，说要核对系统信息，让你把刚收到的短信验证码报给他，你会？","options":["报给他，老师总不会骗人","拒绝，验证码只用于自己主动发起的操作","只报前四位应该没事","先加个微信再慢慢聊"],"answer":1,"explanation":"验证码是最后一道锁，谁要都不给，老师也一样。就这？","category":"网络安全"},{"question":"兼职群里招“刷单返利，日结三百，先垫付第一单”，这属于什么？","options":["典型刷单诈骗，垫付的钱基本回不来","正规电商推广兼职","要签合同才能做的正规岗","学生专属的校园福利"],"answer":0,"explanation":"垫付就是交智商税，返利只是鱼饵。建议回炉重造。","category":"网络安全"},{"question":"“学长”在QQ上说急用钱，借500明天还，还发来一段语音，怎么处理？","options":["声音像就转，别想太多","少借一点意思一下","打电话或当面核实，语音和视频现在都能伪造","让他先发身份证照片过来"],"answer":2,"explanation":"语音能合成，视频能换脸，回拨一个电话才靠谱。就这？","category":"网络安全"},{"question":"班群里“辅导员”发了个二维码收教材费，最稳妥的做法是？","options":["直接扫码付款，省事","先在群里问一句“老师这是真的吗”","私聊辅导员要个账号转账过去","按官方通知或当面确认，再走学校统一缴费渠道"],"answer":3,"explanation":"带收款码的群通知九成是假号，缴费只认学校官方渠道。就这？","category":"网络安全"},{"question":"追星群里有人私聊说有“内部票”，让你先付定金并加私人微信，你会？","options":["手快有手慢无，赶紧付","不私下转账，只走官方票务平台","让他开视频证明身份","付一半定金试试水"],"answer":1,"explanation":"内部票是饭圈经典钩子，定金一付就被拉黑。建议回炉重造。","category":"网络安全"},{"question":"“快递客服”说包裹丢了要理赔，让你加微信并“共享屏幕”操作退款，风险是？","options":["没什么风险，对方是官方客服","只会让网速变慢","屏幕共享会暴露验证码和银行短信，钱被直接转走","需要先交一笔理赔保证金"],"answer":2,"explanation":"共享屏幕等于把手机递给对方操作，赶紧挂断。就这？","category":"网络安全"},{"question":"陌生来电说你的“校园贷账户不注销会影响征信”，要你按指引操作App，这是？","options":["征信诈骗，按他指引只会让你真的背上贷款","正规的征信修复服务","交点手续费就能注销的正规流程","只影响信用卡，不影响征信"],"answer":0,"explanation":"征信不会靠陌生电话清理，别按他说的点任何App。就这？","category":"网络安全"},{"question":"网上租房，房东只发几张照片就要你先转定金留房，最该做的是？","options":["转定金，好房抢手","实地看房、核验房东身份和房产证明后再签约付款","让他先发身份证照片过来就行","先转一半定金占位"],"answer":1,"explanation":"照片能盗，定金不退，没看房别付一分钱。建议回炉重造。","category":"网络安全"},{"question":"有人自称“网警”，说你涉嫌洗钱，要你把钱转到“安全账户”自证清白，你会？","options":["按要求转账自证清白","把身份证号报给他配合调查","先转一小笔试一下真假","立刻挂断，向学校或派出所核实，公检法根本没有安全账户"],"answer":3,"explanation":"公检法从不电话办案，更没有什么安全账户。就这？","category":"网络安全"},{"question":"社团招新要你填“身份证号+银行卡号+人脸识别”才能报名，你会？","options":["报名心切，全都填上","只填身份证号凑合一下","拒绝提供超范围信息，报名用不着银行卡和人脸","让对方保证不泄露就行"],"answer":2,"explanation":"报名要银行卡和人脸，就是冲着倒卖数据来的。就这？","category":"网络安全"},{"question":"宿舍里用几十块钱的三无充电宝边充边玩，主要风险是？","options":["充电速度会变慢","劣质电芯没有保护电路，可能鼓包起火","手机保修会失效","只是耗电快一点"],"answer":1,"explanation":"三无充电宝电芯没有保护，鼓包起火不是新闻。建议回炉重造。","category":"网络安全"},{"question":"宿舍里把热得快、电煮锅和电脑插在同一个串联插线板上，最可能发生什么？","options":["顶多跳个闸，问题不大","电费会明显变贵","电压不稳会烧坏电脑","线路超负荷发热，极易引发电气火灾"],"answer":3,"explanation":"串联排插带大功率电器，等于给宿舍点一把火。就这？","category":"网络安全"},{"question":"在图书馆电脑上登录邮箱后只关掉网页就离开，风险是？","options":["电脑会自动帮你退出","下一个使用者翻历史记录就能进你的邮箱","没有任何风险，网吧式电脑会自清理","只会让网速变慢"],"answer":1,"explanation":"上网记录和会话都还挂着，必须退出账号再走。就这？","category":"网络安全"},{"question":"从打印店拷完文件，把U盘插回自己电脑直接双击打开，风险是？","options":["U盘可能带自动运行的病毒，插上就跑","文件可能损坏打不开","会把接口弄脏","只是传输速度变慢"],"answer":0,"explanation":"公共电脑是病毒重灾区，先杀毒再打开，别双击就跑。就这？","category":"网络安全"},{"question":"手机系统一直提示更新，你每次都点“稍后”，长期后果是？","options":["手机会自动变新","已知漏洞迟迟不修补，容易被恶意App或网页攻击","电池会变得更耐用","存储空间会莫名增加"],"answer":1,"explanation":"补丁不装，漏洞就一直开着，更新比贴膜重要。就这？","category":"网络安全"},{"question":"为了看网课下了“破解版助手”APK，安装时它索要“无障碍服务”权限，你该？","options":["给了才能正常用","只开一次，用完关掉","拒绝，无障碍权限能读屏并代替点击，风险极高","先关掉网络再授权"],"answer":2,"explanation":"无障碍权限等于把手机交给它操作，果断卸载。建议回炉重造。","category":"网络安全"},{"question":"二手手机要卖，你只把相册照片删干净就出手，会有什么问题？","options":["完全安全，删了就没了","买家看不到照片会来投诉","会影响回收报价","数据可被恢复，通讯录和支付凭证都可能泄露"],"answer":3,"explanation":"删照片不等于删数据，先退出账号再恢复出厂。就这？","category":"网络安全"},{"question":"电脑装了来路不明的“抢课插件”，最需要警惕的是？","options":["插件可能带后门，读走浏览器保存的密码和Cookie","抢课速度不够快","会被学校教务处封号","只是多占点内存"],"answer":0,"explanation":"抢课插件多半顺手偷Cookie，课抢到了号也丢了。就这？","category":"网络安全"},{"question":"在车站用公共USB口给手机充电，顺手点了“信任此电脑”，风险是？","options":["充电速度会更快","陌生主机可能读取手机数据甚至植入程序","会明显损伤电池寿命","没有任何影响"],"answer":1,"explanation":"陌生充电口别点信任，借来的线里也可能有芯片。就这？","category":"网络安全"},{"question":"笔记本在宿舍从不设开机密码，还开了自动登录，最大隐患是？","options":["开机速度会变慢","睡眠时更耗电","任何人拿到电脑都能直接翻文件、用你已登录的账号","系统更新会失败"],"answer":2,"explanation":"整台电脑在裸奔，丢了等于把资料一起送人。就这？","category":"网络安全"},{"question":"教学楼里出现一个无密码的“Free-Campus-WiFi”，连上后弹窗要你登录网银，你会？","options":["网速快就一直用","立刻断开，山寨热点可以截获你的账号密码","只登录一次应该没事","换个浏览器再登一次"],"answer":1,"explanation":"无名热点九成是钓鱼Wi-Fi，密码卡号全被看光。就这？","category":"网络安全"},{"question":"宿舍路由器的管理员密码一直是出厂默认的 admin，风险是？","options":["基本没有影响","只会让网速变慢","会被运营商强制停网","同网段的人能改DNS，把网页劫持到钓鱼站"],"answer":3,"explanation":"默认密码等于没密码，先改成强口令再谈别的。建议回炉重造。","category":"网络安全"},{"question":"在咖啡店连免费Wi-Fi，然后用 http 开头的网站登录邮箱，风险在哪？","options":["明文传输，同网段的人抓包就能看到账号密码","网页排版会乱掉","会被限速到打不开","网站会拒绝登录"],"answer":0,"explanation":"http没有加密，公共网络上等于当众念密码。就这？","category":"网络安全"},{"question":"有人私聊问“你们宿舍Wi-Fi密码多少，我就借用一下”，合适的回应是？","options":["直接给他，反正不限速","给了但叮嘱他别外传","委婉拒绝，需要的话单独开访客网络并定期改密码","让他去连别人家的网"],"answer":2,"explanation":"给陌生设备开内网的门，出了事连人都找不到。就这？","category":"网络安全"},{"question":"手机一直开着“自动连接同名热点”，外出后可能发生什么？","options":["更省流量也更省电","被同名山寨热点自动吸走流量和登录信息","网速会自动提高","系统会自动升级"],"answer":1,"explanation":"同名热点能冒充，自动连接等于自己走进陷阱。就这？","category":"网络安全"},{"question":"用微信“一键登录”某个抽奖小程序，它申请读取全部资料和好友列表，你会？","options":["点了再说，反正都得给","抽完奖再取消授权","换个小号登录就行","看清授权范围，抽奖用不到好友列表就不授权"],"answer":3,"explanation":"授权范围越大，数据被卖得越彻底，先看清再点。就这？","category":"网络安全"},{"question":"账号被盗后你才发现没绑手机也没绑邮箱，找回时最难受的是？","options":["没有任何验证方式，申诉要等很久甚至找不回","只能重新注册一个","密码太长记不住","客服下班了没人管"],"answer":0,"explanation":"没绑手机号，被偷了连申诉的门都进不去。建议回炉重造。","category":"网络安全"},{"question":"图省事，你在多个App都用“微信授权登录”，其中一个账号被盗后的风险是？","options":["只影响那一个App","微信会自动注销","关联身份被串联，其他平台也可能被登录","完全没有风险"],"answer":2,"explanation":"一个入口绑了一串账号，一被盗就是连环倒。就这？","category":"网络安全"},{"question":"卖游戏账号时，买家让你把收到的短信验证码发给他“完成换绑”，你会？","options":["发给他，马上就成交了","绝不发，验证码一发账号和支付都可能被端走","只发前三位试试","让他远程操作你的手机"],"answer":1,"explanation":"验证码是账号的最后一道门，谁要都不给。就这？","category":"网络安全"},{"question":"校园门户账号被同学借去“代抢课”，可能带来的后果是？","options":["只是帮个小忙而已","会提高全班的抢课成功率","学校会给他加综合测评学分","共用账号留下的是你的操作记录，违规时先查到的是你"],"answer":3,"explanation":"账号不外借，出事记录全记在你名下。建议回炉重造。","category":"网络安全"},{"question":"下课高峰骑共享单车穿过教学楼前的人群，最稳妥的做法是？","options":["按铃催促人群让路，从缝隙里钻过去","下车推行，等人流散开再走","加速从人群边缘绕过去","贴着前一位同学的车轮紧跟"],"answer":1,"explanation":"人多时推行最稳，撞人赔钱还耽误考试。就这？","category":"交通安全"},{"question":"校内没有信号灯的人行横道前，有同学正在过马路，骑车人应该？","options":["按铃提醒他走快点","停车让行，等行人通过再走","从行人身后贴着绕过去","加速从行人前面抢过去"],"answer":1,"explanation":"无灯斑马线行人优先，抢行撞上全责还伤人。就这？","category":"交通安全"},{"question":"同学让你用电动车捎他一段回宿舍，正确的选择是？","options":["让他站后座扶稳就行","载上他但骑慢一点","拒绝并说明载人违规又难控制","只在校园里载，不出校门就没事"],"answer":2,"explanation":"电动车载人重心变高、刹车变长，翻了两个都伤。就这？","category":"交通安全"},{"question":"晚自习散场人流最密时，你骑车赶时间遇上单行道逆行，应该？","options":["逆行几十米，反正没人管","绕行规定路线，跟着车流方向走","贴墙边逆行，尽量不挡人","下车推着逆行，算行人不算逆行"],"answer":1,"explanation":"逆行正撞人流，反应时间几乎为零，绕路最省事。建议回炉重造。","category":"交通安全"},{"question":"从宿舍楼拐角冲向食堂，最容易被什么撞到？","options":["停在路边的自行车","从拐角另一侧同时出来的电动车","楼上掉下来的杂物","操场上跑步的同学"],"answer":1,"explanation":"拐角双方互相看不见，先减速探身再走。就这？","category":"交通安全"},{"question":"在教学楼门口等外卖，骑手边看手机边冲过来，你该？","options":["站在原地举手示意他停车","先退到台阶或墙边，别站在通道中央","迎着他的车走过去逼他减速","跟着他的车跑一段提醒他"],"answer":1,"explanation":"站到车流之外最安全，别用骨头去拦车。建议回炉重造。","category":"交通安全"},{"question":"共享单车随手停在盲道上，会造成什么后果？","options":["只是不太好看，没什么影响","挤占盲道和消防通道，把行人逼进车道","单车会被系统自动锁死","第二天会被学校统一收走罚款"],"answer":1,"explanation":"盲道被占，视障同学只能下到车道，风险全给行人。就这？","category":"交通安全"},{"question":"校园里下大雨，你打伞骑车赶去上课，最大问题是什么？","options":["伞挡住视线，单手还很难捏稳刹车","伞会被风刮坏，损失一把伞","雨天路面反光，车灯会变暗","雨点会打湿书包里的书"],"answer":0,"explanation":"伞挡视线又占一只手，雨天单手刹车基本失控。建议回炉重造。","category":"交通安全"},{"question":"去快递点取件，正好有货车在倒车，你应该？","options":["从车尾快速穿过去省时间","站在车尾等它倒完再走","站到驾驶员能看见的侧面，等车停稳","拍打车厢提醒司机后面有人"],"answer":2,"explanation":"货车尾部是盲区，站到侧面让司机看见才算安全。就这？","category":"交通安全"},{"question":"校车在站台停靠上下人时，从车前横穿马路的风险是？","options":["被校车挡住视线，看不到对向来车","校车会突然起步撞到你","校车司机一定会挥手让你先过","校车前后有老师看着，很安全"],"answer":0,"explanation":"校车形成视线遮挡，横穿时对向车根本来不及反应。建议回炉重造。","category":"交通安全"},{"question":"骑电动车到路口，红灯还剩十几秒，四下看着没车，应该？","options":["直接过，反正没车","等绿灯，闯红灯被撞要担主要责任","慢慢溜过去，不算闯红灯","跟着旁边闯的人一起过"],"answer":1,"explanation":"闯红灯事故里骑车人常担主责，省十几秒赔上一条腿。就这？","category":"交通安全"},{"question":"骑电动车去两公里外的超市，戴头盔的正确理由是？","options":["只为了应付交警检查","头部受伤占骑行死亡的大头，短途也得戴","夏天太热，短途可以不戴","只有骑快车时才需要戴"],"answer":1,"explanation":"多数致命伤在头部，两公里也可能摔，别赌。建议回炉重造。","category":"交通安全"},{"question":"骑车去马路对面的店，前方两百米才有路口，很多人怎么选？","options":["逆行到对面，省两百米","到前面路口掉头，多骑两百米","骑上人行道穿过去","搬车翻过中央护栏"],"answer":1,"explanation":"逆行是骑车事故高发原因，多骑两百米比住院便宜。就这？","category":"交通安全"},{"question":"晚上骑共享单车回宿舍，车灯坏了，最该做的是？","options":["骑慢一点就行，反正有路灯","换一辆灯好的车，或开手电靠边慢行","手机外放音乐提醒别人","骑到机动车道中间，那里最亮"],"answer":1,"explanation":"夜里没灯别人看不见你，被撞概率直线上升。建议回炉重造。","category":"交通安全"},{"question":"骑车戴降噪耳机听歌，会带来什么具体危险？","options":["耳机会被风吹掉，损失钱财","听不到喇叭和后方来车，反应慢半拍","耳机线会缠住车把","音乐太吵会影响路人"],"answer":1,"explanation":"听不见喇叭等于关掉预警系统，出事只在一瞬间。就这？","category":"交通安全"},{"question":"雨天骑车披着宽大雨披，转弯时最该注意的是？","options":["雨披兜风，注意别卷进车轮、别遮住视线","雨披颜色浅，容易被看见","雨披能挡雨，可以骑快一些","雨披会漏水，记得另外带伞"],"answer":0,"explanation":"宽雨披兜风又挡视线，还容易卷进车轮，慢行多观察。建议回炉重造。","category":"交通安全"},{"question":"骑电动车在十字路口左转，正确的走法是？","options":["抢在直行车前面斜切过去","走非机动车道二次过街，或按标线左转","贴着大货车右侧一起转","一直按喇叭让汽车先停"],"answer":1,"explanation":"斜切左转最容易撞上直行车，二次过街最稳。就这？","category":"交通安全"},{"question":"扫码骑走共享单车前，花十秒做什么最值？","options":["捏一捏刹车，看看轮胎和车锁","拍张照片发朋友圈","把座椅调到最高","先骑出去再试刹车"],"answer":0,"explanation":"刹车失灵是共享单车最常见故障，先捏一把再走。建议回炉重造。","category":"交通安全"},{"question":"兼职送外卖，把餐箱绑在电动车后座外侧，隐患是？","options":["餐箱挡风，骑得更慢","重心外偏，转弯容易侧翻剐到人","餐箱颜色不统一，不好看","外卖会凉得更快"],"answer":1,"explanation":"重心偏移让车难控，转弯剐到行人责任全在你。就这？","category":"交通安全"},{"question":"骑车时手机响了，导航也得看，最稳妥的做法是？","options":["单手扶把，低头瞄一眼就行","靠边停车后再看手机","把手机举高一点看","让后座同学帮你看路"],"answer":1,"explanation":"低头两秒等于盲骑十几米，靠边停下再处理。建议回炉重造。","category":"交通安全"},{"question":"坐网约车后排去高铁站，安全带这一步该怎么做？","options":["后排不用系，只有前排才查","后排同样要系，急刹时人会向前抛出","系了反而不方便下车","等司机提醒了再系"],"answer":1,"explanation":"后排不系同样会被抛出，法规要求全员系带。就这？","category":"交通安全"},{"question":"下出租车前，最该做的一个动作是？","options":["先把门推到底，再回头看","用远离车门的手开门，先看后方来车和人","边打电话边下车，动作快些","让司机帮你把门推开"],"answer":1,"explanation":"荷式开门先侧身看后方，能救下路过的骑行者。建议回炉重造。","category":"交通安全"},{"question":"深夜独自打网约车，上车前应该？","options":["核对车牌、车型和司机信息再上车","看司机面善就直接上车","先上车再说，平台都有记录","把行程发给朋友就算安全了"],"answer":0,"explanation":"车证不符绝不上车，上错车的代价没有重来机会。就这？","category":"交通安全"},{"question":"火车站出口有人喊“顺路带你，便宜”，正确反应是？","options":["价格便宜就上车","拒绝，去正规出租车或网约车点排队","先上车再谈价","跟陌生人拼一辆车更划算"],"answer":1,"explanation":"黑车无营运资质无保险，出事连索赔对象都没有。建议回炉重造。","category":"交通安全"},{"question":"坐车时把手伸出窗外吹风拍照，风险是？","options":["会被路边物体或对向车剐到","只是有可能会被拍照罚款","手伸出窗外能帮司机看路","风大时收回来就行"],"answer":0,"explanation":"车外障碍物速度叠加，伸手就是拿骨头试硬度。就这？","category":"交通安全"},{"question":"挤上满员的公交，站在哪儿相对安全？","options":["车门边的台阶上，方便下车","车厢中部扶好立柱或扶手","站在司机旁边的过道","靠在后门玻璃上"],"answer":1,"explanation":"车门区和过道最容易被急刹甩出去，抱紧立柱最稳。建议回炉重造。","category":"交通安全"},{"question":"从公交车下车后要横穿马路，应该？","options":["从车头前面直接穿过去","等公交开走，或走到车尾后再观察通行","从两辆公交之间穿过去","边走边招手让后车停下"],"answer":1,"explanation":"车头前方是盲区，等车走或绕到车尾看清再走。就这？","category":"交通安全"},{"question":"身高不到一米五的同学坐副驾，主要风险是？","options":["安全带勒在颈部，气囊弹出也可能伤头颈","副驾视野好，其实更安全","副驾有气囊，所以最安全","只要系了安全带就没有问题"],"answer":0,"explanation":"身材不足时安全带位置错误，气囊反而加重伤害。建议回炉重造。","category":"交通安全"},{"question":"高速上堵车，同行的人想下车活动，应该？","options":["在应急车道走两步没事","全员留在车内系好带，等道路疏通","下车到护栏外拍照","站在车后指挥后车绕行"],"answer":1,"explanation":"应急车道随时有车冲过来，下车等于站在靶心。就这？","category":"交通安全"},{"question":"独自坐长途网约车，除了核对车牌还应？","options":["把行程和车辆信息分享给家人朋友","把定位关掉省电","上车就睡，到地方再醒","让司机绕近路避开监控"],"answer":0,"explanation":"分享行程让家人能追踪，异常时有人第一时间报警。建议回炉重造。","category":"交通安全"},{"question":"过马路时回消息，绿灯只剩几秒，正确做法是？","options":["边看手机边小跑过去","收起手机，等下一个绿灯","举着手机看路，问题不大","跟着人群走，别人过我就过"],"answer":1,"explanation":"绿灯倒计时加低头，等于给转弯车送人头。就这？","category":"交通安全"},{"question":"晚上路口没车，行人红灯亮着，你该？","options":["没车就过，反正不罚款","等行人绿灯，夜间车速快更难判断","跟着别人一起闯","举手机照明快速通过"],"answer":1,"explanation":"夜间车速快视距短，闯红灯是把判断权交给司机。建议回炉重造。","category":"交通安全"},{"question":"马路中间有护栏，对面就是地铁口，绕行要多走三百米，怎么办？","options":["翻护栏过去，快得多","走到路口或天桥绕行","从护栏缺口钻过去","让朋友在路边接应"],"answer":1,"explanation":"翻护栏时司机完全预料不到，绕三百米换一条命很划算。就这？","category":"交通安全"},{"question":"路边人行道在施工，只能借机动车道走，应该？","options":["靠最外侧走，面向来车方向，随时观察","背对车流走，反正车会绕","走在车道正中间最显眼","边走边刷手机打发时间"],"answer":0,"explanation":"面向来车能提前看到风险，靠边行走才有避让空间。建议回炉重造。","category":"交通安全"},{"question":"夜里十点从图书馆走回宿舍，穿深色外套，最该补的是什么？","options":["带一副墨镜防眩光","穿反光条或浅色衣物，打开手电","把帽子压低挡风","戴耳机听歌提神"],"answer":1,"explanation":"深色衣服夜里几乎隐形，反光或光源能让司机提前看到你。就这？","category":"交通安全"},{"question":"站在路口等灯，一辆大货车要右转，你应该？","options":["站在车头旁边，司机看得见","退到人行道内侧，远离车身转弯轨迹","贴着车身快速穿过路口","向司机挥手示意让行"],"answer":1,"explanation":"大车右转有内轮差盲区，贴车身站最容易被卷入。建议回炉重造。","category":"交通安全"},{"question":"走过地下车库出入口时，最该注意的是？","options":["上坡车辆视线被挡，先停下观察再通过","车库门口有减速带，所以很安全","低头快步走过，减少停留","在出入口中间等同学一起走"],"answer":0,"explanation":"坡道出入口视线差，车辆冲出时来不及停，先观察。就这？","category":"交通安全"},{"question":"雨天打伞过马路，视线被伞沿挡住，应该？","options":["把伞压低快跑过去","抬高伞面看清两侧来车，走稳不抢行","把伞收起来淋雨冲过去","撑伞低头跟着前车走"],"answer":1,"explanation":"伞沿挡视线是雨天事故主因，看清再走比淋湿重要。建议回炉重造。","category":"交通安全"},{"question":"四个同学并排走在校园窄路上，后面有自行车按铃，怎么办？","options":["装作没听见继续走","自动收成一列，让出通道","一起往路中间靠，给两边留空","回头让骑车人自己绕道"],"answer":1,"explanation":"并排占满路面，逼得骑车人上机动车道，风险转给别人。就这？","category":"交通安全"},{"question":"下公交后想抄近路，从站台后面横穿马路，隐患是？","options":["站台挡住双方视线，来车与行人都看不见对方","站台后面路面比较脏","会被站台工作人员拦住","绕行要多花时间"],"answer":0,"explanation":"站台是天然遮挡物，从后面窜出司机根本来不及刹。建议回炉重造。","category":"交通安全"},{"question":"校园里两辆电动车轻微剐蹭，人都没事，第一步应该？","options":["先争吵是谁的责任","开双闪、拍照固定现场，再挪到路边协商","直接推车走人，省得麻烦","叫朋友过来撑场面"],"answer":1,"explanation":"拍照留证再挪车，既不妨碍通行也不丢证据。就这？","category":"交通安全"},{"question":"路口发生碰撞，有人倒地喊疼，你应该？","options":["先拍照发群里问谁的责任","立即报警并打急救电话，不随意搬动伤者","把人扶起来坐着等","围观等交警来处理"],"answer":1,"explanation":"先救人再论责，随意搬动可能加重脊柱损伤。建议回炉重造。","category":"交通安全"},{"question":"骑车被撞，对方说“私了给两百”，正确做法是？","options":["收钱走人，省事","报警并记录对方信息，检查伤势后再谈","先把钱收下再报警","让对方写个口头保证"],"answer":1,"explanation":"私了没记录，事后伤情加重连人都找不到。就这？","category":"交通安全"},{"question":"目睹一起肇事车辆逃逸，你能做的最有用的事是？","options":["追上去拦住车","记住车牌、车型和逃逸方向并立即报警","拍视频发到网上再说","先帮伤者发朋友圈求助"],"answer":1,"explanation":"车牌和方向是破案关键，追车只会多一个伤者。建议回炉重造。","category":"交通安全"},{"question":"事故后向保险公司报案，一般要求在多长时间内？","options":["随时都行，一年内都可以","尽快，通常48小时内报案","等修完车再报","交警处理过就不用报了"],"answer":1,"explanation":"多数条款要求及时报案，拖久了定损和责任都难认定。就这？","category":"交通安全"},{"question":"路口立着黄底黑图案的三角形标志，它表示？","options":["禁止通行","警告前方有危险或需注意的情况","指示必须直行","前方为停车让行区"],"answer":1,"explanation":"黄底黑边三角是警告标志，提醒前面有情况。建议回炉重造。","category":"交通安全"},{"question":"蓝底白图案的圆形标志通常表示？","options":["禁令，禁止某种行为","指示，要求车辆或行人按规定通行","警告，前方事故多发","旅游景点方向"],"answer":1,"explanation":"蓝圆是指示标志，红圈才是禁令，别搞混。就这？","category":"交通安全"},{"question":"红底加白色横杠的圆形标志立在路口，意思是？","options":["禁止驶入","人行横道预告","前方施工","允许临时停车"],"answer":0,"explanation":"红底白横杠表示禁止驶入，开进去就是逆行。建议回炉重造。","category":"交通安全"},{"question":"路面上画着黄色网格线，正确做法是？","options":["可以临时停车等人","不得停车，即使堵车也要保持网格畅通","只在高峰期禁停","可以在网格里掉头"],"answer":1,"explanation":"黄色网格是禁停区，堵车也得在网格外等候。就这？","category":"交通安全"},{"question":"人行横道前的白色菱形图案，提示什么？","options":["前方有人行横道，注意减速让行","前方禁止掉头","此路段允许停车","这里是公交专用道"],"answer":0,"explanation":"菱形是人行横道预告标线，看到它就该收油备刹。建议回炉重造。","category":"交通安全"},{"question":"室友的 QQ 被盗，突然私聊你“我在缴费窗口急用 2000，回头还你”，第一件事该做什么？","options":["用电话或视频联系本人核实","直接转账，同学嘛要讲情义","在宿舍群里问一句谁在寝室","让他发个实时定位证明身份"],"answer":0,"explanation":"换渠道核实才是关键，转账几秒就追不回。就这警惕性，建议回炉重造。","category":"综合常识"},{"question":"兼职群里说“先垫付 98 元激活账号，做完返现 120”，你会怎么做？","options":["先试一单，赚到了就撤","只做小额单，大额的不碰","直接拒绝，刷单本身违法，返利只是诱饵","拉个同学一起分摊风险"],"answer":2,"explanation":"刷单返利都是先垫付后收割，第一笔返现就是鱼饵。还想着收网呢？","category":"综合常识"},{"question":"自称电商客服来电，说你订单异常要退款，让你开启屏幕共享并念出验证码，怎么办？","options":["按他说的做，退款到账最要紧","先发身份证照片证明是本人","加对方微信慢慢问清楚","挂断，回到官方 App 订单页自己核实"],"answer":3,"explanation":"屏幕共享等于把密码递出去，正规退款不要验证码。这都信，建议回炉重造。","category":"综合常识"},{"question":"收到短信“助学金已发放，点击链接填写银行卡号与密码领取”，正确做法是？","options":["点开填好，钱到手再说","通过学校资助中心的官方渠道核实","只填卡号不填密码就行","转发给同学一起去领"],"answer":1,"explanation":"助学金只走学校官方通知，链接里的“领取”是盗刷通道。天上掉的助学金，掉的是你的卡。","category":"综合常识"},{"question":"网上认识的人让你帮忙转一笔钱“走账”，说走完给你百分之十提成，这属于？","options":["可能构成帮信罪的洗钱环节，必须拒绝","正常跑腿兼职，赚个差价","只是帮朋友忙，不会担责","只要不碰现金就没事"],"answer":0,"explanation":"替人走账可能构成帮信罪，卡还会被冻结。收点提成就想当洗钱白手套？想得美。","category":"综合常识"},{"question":"面试兼职时对方要求先交 300 元“服装押金”，不交不让上岗，你应该？","options":["交了，先上岗再说","让同学先帮忙垫上","拒交，用人单位收取押金本身违法","交一半试试水"],"answer":2,"explanation":"法律禁止用人单位以任何名义收押金。正规岗位不会让你先掏钱，掏钱的都是生意。","category":"综合常识"},{"question":"同学转来“测测你的校园颜值”的链接，要求微信授权登录，主要风险是？","options":["就是个娱乐小游戏，没什么风险","测完卸载掉就没事了","只要不填身份证号就安全","授权即交出账号与好友关系，可能被用于精准诈骗"],"answer":3,"explanation":"授权登录把账号和好友关系交给陌生人。为个测颜值把家底交出去，值吗？","category":"综合常识"},{"question":"接到“我是你辅导员”的电话，声音几乎一样，要你立刻转 2000 元给某位领导，你会？","options":["声音都对得上，赶紧转","声音可被 AI 克隆，挂断后换渠道当面核实","微信里问一句算不算核实","先转一半表示诚意"],"answer":1,"explanation":"声音能被 AI 克隆，必须换渠道核实。声音像就信，耳朵又不当身份证用。","category":"综合常识"},{"question":"校园里流传的“低息秒批、日息万五”借贷广告，实际年化利率大约是多少？","options":["超过百分之十八，加上服务费常成高利贷陷阱","和宣传的一样，只有百分之三","只要按时还就不亏","平台会替你还，不用管"],"answer":0,"explanation":"日息万五换算年化超百分之十八，加砍头息还要翻。算不清利率就签字，勇气可嘉。","category":"综合常识"},{"question":"有人准确报出你的运单号和地址，说包裹丢了要三倍赔偿，让你走私人渠道办理，应该？","options":["信息都对，按对方要求操作","把银行卡密码报给他验证","只从购物平台或快递官方入口申请理赔","加私人微信走“快速通道”"],"answer":2,"explanation":"信息泄露不代表对方是官方，理赔只在平台内走。信息对上就交底，难怪被薅。","category":"综合常识"},{"question":"同学吃东西被噎住，不能说话也不能咳嗽，你应该立刻？","options":["先打车送去医院","给他灌水冲下去","让他自己用力咳出来","拍背并做海姆立克腹部冲击"],"answer":3,"explanation":"完全梗阻要立刻腹部冲击，灌水只会加重窒息。还在纠结送不送医院？人先没了。","category":"综合常识"},{"question":"有人突然倒地无呼吸，胸外按压的频率应保持在每分钟？","options":["60 至 80 次","100 至 120 次","140 至 160 次","越快越好，不用计数"],"answer":1,"explanation":"指南要求每分钟 100 至 120 次、深度 5 至 6 厘米。按得跟捣蒜似的，救不了人。","category":"综合常识"},{"question":"室友被开水烫伤，皮肤发红起泡，第一时间应该？","options":["用流动冷水持续冲洗 15 至 20 分钟","涂牙膏或酱油降温","立刻把水泡挑破","贴上创可贴包扎好"],"answer":0,"explanation":"冷水冲洗降温是唯一正解，牙膏酱油只会污染伤口。涂酱油是想腌入味吗？","category":"综合常识"},{"question":"室友割伤手臂血流不止，最有效的止血方法是？","options":["用纸巾反复擦拭伤口","抬高患肢等它自己停","直接压迫伤口并加压包扎","用绳子在上臂紧紧勒住"],"answer":2,"explanation":"直接压迫是首选止血法，勒绳子容易造成肢体坏死。先把血止住，别忙着演急救剧。","category":"综合常识"},{"question":"有人在宿舍癫痫发作倒地抽搐，正确的处理是？","options":["往嘴里塞东西防止咬舌","使劲掐人中把人掐醒","按住四肢不让抽动","移开周围硬物，让他侧卧并护住头部"],"answer":3,"explanation":"侧卧防误吸、移开硬物即可，塞东西反而会窒息。掐人中的手速，救不了癫痫。","category":"综合常识"},{"question":"同学中暑后意识模糊、皮肤滚烫，正确做法是？","options":["灌两支藿香正气水","搬到阴凉处快速降温并呼叫 120","盖上被子捂出汗","让他在原地坐着歇会儿"],"answer":1,"explanation":"热射病要快速降温并立即送医，拖半小时就可能致命。发汗这招，是打算蒸熟吗？","category":"综合常识"},{"question":"心脏骤停者在 AED 到场后，贴电极片时要注意什么？","options":["擦干胸部皮肤、按语音提示贴片，分析时不要接触患者","等患者自己醒过来再用","只贴一片就够了","一边按压一边贴片"],"answer":0,"explanation":"贴片时要保持皮肤干燥且暂停接触患者，避免放电伤人。AED 都不敢用，指望它自救？","category":"综合常识"},{"question":"被流浪猫抓伤出血，正确的处理顺序是？","options":["用嘴把伤口的血吸出来","抹点碘伏包起来就完事","肥皂水冲洗约 15 分钟后尽快接种狂犬疫苗","先观察这只猫十天再说"],"answer":2,"explanation":"彻底冲洗加全程接种是唯一有效预防，狂犬病发病几乎必死。用嘴吸？想一起走吗。","category":"综合常识"},{"question":"有人溺水被救上岸，已经没有呼吸，第一步该做什么？","options":["先倒挂控水把水倒出来","先抬回宿舍再说","用力掐人中","立即开放气道并开始心肺复苏"],"answer":3,"explanation":"溺水急救核心是通气和按压，控水只会白白耽误时间。倒挂控水，纯属给围观群众表演。","category":"综合常识"},{"question":"同学低血糖冒冷汗、手抖、还清醒，应该立刻给他？","options":["打一针胰岛素","含糖饮料或糖块","喝一大杯白开水","让他躺下等自己缓过来"],"answer":1,"explanation":"清醒的低血糖者补糖最快，约 15 克糖后复测。给低血糖的人打胰岛素，这操作够刑的。","category":"综合常识"},{"question":"兼职被拖欠工资，最有效的第一步是什么？","options":["保存聊天记录和考勤证据，向劳动监察投诉或申请仲裁","去公司门口堵人施压","在网上发帖骂老板","自认倒霉换个地方"],"answer":0,"explanation":"证据配合劳动监察或仲裁才是法定路径，堵门骂人反倒自己担责。光会骂，钱能飞回来？","category":"综合常识"},{"question":"室友借你的身份证去办电话卡，主要风险是什么？","options":["就是帮个忙，没有问题","只要不签字就与我无关","可能被用于诈骗或贷款，实名责任落在你头上","事后挂失补办就行"],"answer":2,"explanation":"出借身份证可能让你成为诈骗或贷款的实名主体。身份证都能借，下次借不借银行卡？","category":"综合常识"},{"question":"网购“七天无理由退货”，下列哪种商品通常不适用？","options":["普通服装","图书","手机","按你要求定制刻字的商品"],"answer":3,"explanation":"定制、鲜活易腐、拆封音像制品等不适用无理由退货。定制的还想退，商家给你刻的是心吗？","category":"综合常识"},{"question":"把室友的丑照做成表情包在年级群里到处传，可能侵犯什么权利？","options":["只是玩笑，不承担责任","肖像权，情节严重还可能构成名誉侵权","只要不盈利就没事","本人在场时同意过就不算侵权"],"answer":1,"explanation":"未经同意传播他人肖像即侵权，是否盈利不影响认定。拿别人脸当乐子，赔礼赔钱二选一。","category":"综合常识"},{"question":"签租房合同之前，最该确认的是什么？","options":["房产证与出租人身份是否一致，押金退还条款是否写明","房东人好不好相处","房间采光够不够好","宿舍楼下有没有共享 WiFi"],"answer":0,"explanation":"核对产权和出租人身份、写清押金条款，才有维权依据。光看采光签字，退押金时哭给谁看？","category":"综合常识"},{"question":"上初中的表弟拿你手机给游戏充了 2 万元，这笔钱能要回来吗？","options":["充都充了，只能认了","只能找客服哭诉求情","限制民事行为能力人超出年龄智力的消费，可主张返还","法律上一定要不回来"],"answer":2,"explanation":"未成年人超额消费可主张行为无效并要求返还。手机随手给，钱包跟着一起给。","category":"综合常识"},{"question":"实习单位说“试用期不合格，所以不发工资”，这种说法？","options":["合理，试用期本来就没工资","要看合同里怎么写的","可以只发一半","违法，试用期属于劳动关系，必须按约定支付工资"],"answer":3,"explanation":"试用期也是劳动关系，工资不得低于约定标准或当地最低工资。当免费劳动力还挺乐意？","category":"综合常识"},{"question":"网上被人肉搜索、收到威胁私信，正确做法是？","options":["对骂回去，气势不能输","截图保存证据并报警","注销账号躲一阵再说","发朋友圈把对方曝光"],"answer":1,"explanation":"固定证据报警才有法律效力，对骂只会让自己也违规。骂赢了，证据没了。","category":"综合常识"},{"question":"捡到同学手机，要求对方先给“感谢费”才肯归还，可能面临？","options":["涉嫌侵占，拒不归还还可能违法","合理，捡到东西有功劳","只要不超过 100 元就合法","物归原主当然该收钱"],"answer":0,"explanation":"拾得物应当返还，索酬拒不归还可能构成侵占。捡个手机就想开价，这生意做得挺别致。","category":"综合常识"},{"question":"网上“论文代写包过、保学位”的中介合同，法律效力如何？","options":["有效，双方自愿签的","只要还没付钱就有效","无效，违背学术规范和法律强制性规定","拿去公证一下就有法律效力"],"answer":2,"explanation":"代写代考属违法失信行为，相关合同无效还可能被开除。花钱买学位，买到的是退学通知。","category":"综合常识"},{"question":"点的外卖到手发现餐盒撒漏、闻着有异味，正确做法是？","options":["挑掉撒漏的部分继续吃","给个差评就算了事","微波炉加热一下凑合吃","停止食用，拍照留证并向平台投诉退单"],"answer":3,"explanation":"疑似变质要停食留证维权，加热杀不掉所有毒素。都闻到味了还吃，胃口是铁打的？","category":"综合常识"},{"question":"食堂打包的剩菜在宿舍常温放了一夜，第二天应该？","options":["闻着没坏就还能吃","直接丢弃，常温过夜极易滋生致病菌","微波炉热透就没问题","加点醋拌一拌杀菌"],"answer":1,"explanation":"常温放置超两小时细菌已大量繁殖，加热难消除毒素。靠鼻子判断安全，肠胃替你上课。","category":"综合常识"},{"question":"泡面调料包开封后在抽屉里放了半年，还能用吗？","options":["含油脂易氧化酸败，建议直接丢弃","干燥的东西放不坏，能用","煮开之后就没问题了","闻着还挺香就可以用"],"answer":0,"explanation":"含油脂的调料久置会氧化酸败，风味与安全性都下降。省这两块钱，挂号费可不便宜。","category":"综合常识"},{"question":"路边摊“现切水果”便宜又好看，主要风险是什么？","options":["几乎没有什么风险","只要加了冰就一定安全","刀具和水质的污染、久置变质","便宜说明进货特别新鲜"],"answer":2,"explanation":"切开的水果失去表皮保护，刀具和用水都可能带致病菌。图便宜吃现切，拉肚子时最诚实。","category":"综合常识"},{"question":"剩饭放进冰箱冷藏，建议多久内吃完？","options":["放一周都没关系","冷冻后放一年也行","闻到怪味再说","24 小时内吃完，且食用前彻底复热"],"answer":3,"explanation":"冷藏熟食建议 24 小时内吃完并彻底复热。把冰箱当时间暂停器，细菌谢谢你。","category":"综合常识"},{"question":"奶茶点“半糖”喝着不太甜，含糖量就一定低吗？","options":["不甜说明糖少","糖浆、珍珠和奶盖里的糖可能依然很高","选冰的就没有热量","换成椰果就等于无糖"],"answer":1,"explanation":"甜度低不等于含糖低，珍珠和糖浆都是糖。靠舌头算糖，血糖会替你算账。","category":"综合常识"},{"question":"超市买到的预包装食品没有生产日期和保质期，你应该？","options":["不买，并向市场监管部门举报","打折的东西就别讲究了","自己估个日期写上","只要吃着没坏就行"],"answer":0,"explanation":"无生产日期和保质期属不合规产品，应拒买并举报。连日期都没有也敢吃，胆子比胃大。","category":"综合常识"},{"question":"军训后暴晒出汗，抓起冰镇饮料猛灌，可能引发什么？","options":["最多打两个嗝","有助于消化吸收","胃肠痉挛、腹痛甚至呕吐","越冰越解暑，多喝点"],"answer":2,"explanation":"剧烈运动后猛灌冰饮易致胃肠痉挛，应小口补温水。解暑不成先解裤腰带，何必呢。","category":"综合常识"},{"question":"“生腌、醉虾”这类网红吃法，最主要的健康风险是？","options":["口感好，基本没风险","只有淡水鱼虾才有风险","多加料酒和醋就能杀菌","寄生虫和致病菌感染风险高"],"answer":3,"explanation":"酒和醋杀不死寄生虫，生食水产风险很高。为一口鲜去养寄生虫，养得挺上心。","category":"综合常识"},{"question":"用薄塑料袋直接装滚烫的汤面，长期这样做主要担心什么？","options":["完全没什么影响","高温油脂下塑料中的有害物可能迁移，应改用合规餐盒","只要袋子不破就安全","袋子越薄反而越安全"],"answer":1,"explanation":"高温高油会促进塑料中有害物迁移，应选合规餐盒。图省事把汤倒进薄袋子，喝的是套餐。","category":"综合常识"},{"question":"宿舍违规使用大功率电器，插排冒烟起火，第一步该做什么？","options":["先切断电源，再用灭火器处置","先泼一盆水压住火苗","用湿毛巾直接盖住插排","先拍照发群问问大家"],"answer":0,"explanation":"电气火灾必须先断电，带电泼水可能触电。先拍照那位，朋友圈比人命重要？","category":"综合常识"},{"question":"用灭火器“提拔握压”，喷射时要对准哪里？","options":["火焰的最上方","烟雾最浓的地方","火焰的根部","随便对准就行"],"answer":2,"explanation":"对准火焰根部扫射才能断掉火源。对着火苗顶上喷，是给火做个造型吗？","category":"综合常识"},{"question":"一楼道电动车充电起火，浓烟涌上来，你在高楼层宿舍该怎么撤？","options":["坐电梯最快，赶紧下去","关上门在阳台大喊求救","把宿舍门窗全打开通风","湿毛巾捂口鼻，低姿沿疏散楼梯向下撤离"],"answer":3,"explanation":"烟气向上聚，要低位走楼梯且绝不能乘电梯。电梯一开就是烟囱，急着当烤鸭？","category":"综合常识"},{"question":"蚊香、蜡烛放在床帘和被子旁边，最大的危险是什么？","options":["味道太大影响室友","引燃织物，人睡着后毫无感知","只是把床单熏黄","影响睡眠质量"],"answer":1,"explanation":"明火贴近可燃织物，入睡后极易引燃成灾。点着明火睡觉，是把宿舍当炼丹炉。","category":"综合常识"},{"question":"初起小火时，可以用水扑救的是下面哪一种？","options":["纸张、衣物等一般固体可燃物着火","厨房油锅着火","通电的电脑主机着火","燃气泄漏引起的着火"],"answer":0,"explanation":"水只适用一般固体火灾，油、电、气用水会引发爆燃。拿水泼油锅，是想开烟花铺？","category":"综合常识"},{"question":"在高层宿舍突然感到地震，第一时间应该？","options":["立刻冲出宿舍跑楼梯","从窗户跳到下一层平台","躲到结实桌下或承重墙角，护住头颈","坐电梯尽快下楼"],"answer":2,"explanation":"震时就近躲避护头，震后再有序疏散。震感一来就冲楼梯，摔的比震的多。","category":"综合常识"},{"question":"暴雨后路面严重积水，骑共享单车涉水通过的风险是什么？","options":["无非就是弄湿鞋子","水浅就一定安全","水能减小阻力骑得更快","井盖缺失、漏电和暗流，极易发生意外"],"answer":3,"explanation":"积水下可能有井盖缺失和漏电，应绕行。把积水当泳池，救援队可不发泳圈。","category":"综合常识"},{"question":"台风来临前，宿舍阳台应该怎么处理？","options":["打开窗透透气","收好花盆杂物、关紧门窗并远离玻璃","把衣服晾在外面吹干","出门拍段视频记录一下"],"answer":1,"explanation":"高空坠物伤人是要担责的，关窗远离玻璃才安全。风这么大还开窗，等玻璃给你上课？","category":"综合常识"},{"question":"雷雨天正在操场空地上，正确做法是？","options":["远离高大物体和金属，尽快进入室内","躲到大树底下避雨","打着伞站在空旷处","举起手机拍闪电"],"answer":0,"explanation":"大树和金属伞骨都是引雷点，应尽快进室内或双脚并拢蹲低。雷雨天举手机自拍，闪电给你点赞。","category":"综合常识"},{"question":"洪水来袭被困在宿舍楼里，正确的求救方式是？","options":["独自下水游泳逃生","躲进地下室避水","转移到高层，拨打电话并把鲜艳衣物挥出窗外求救","顺着水流方向快跑"],"answer":2,"explanation":"往高处转移并保持通讯求援最有效，顺水跑只会被冲走。打算一路送到下游吗？","category":"综合常识"}];
+
+(function () {
+  var KEY = 'ovo_quiz_answered';
+  var SIZE = 10;
+  var PERFECT_REWARD = 50;
+  var app = document.getElementById('app');
+
+  var pool = QUESTIONS.map(function (q, i) {
+    return {
+      id: q.category + '-' + i,
+      category: q.category,
+      question: q.question,
+      options: q.options,
+      answer: q.answer,
+      explanation: q.explanation
+    };
+  });
+
+  var state = null;
+
+  function loadAnswered() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveAnswered(arr) {
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function pick() {
+    var answered = loadAnswered();
+    var fresh = pool.filter(function (q) { return answered.indexOf(q.id) === -1; });
+    var reset = false;
+    if (fresh.length < SIZE) {
+      answered = [];
+      saveAnswered(answered);
+      fresh = pool.slice();
+      reset = true;
+    }
+    return { list: shuffle(fresh).slice(0, SIZE), reset: reset };
+  }
+
+  function markAnswered(q) {
+    var answered = loadAnswered();
+    if (answered.indexOf(q.id) === -1) {
+      answered.push(q.id);
+      saveAnswered(answered);
+    }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function clear() { app.innerHTML = ''; }
+
+  function renderStart() {
+    clear();
+    var bar = el('div', 'bar');
+    bar.appendChild(el('span', null, '试炼场 // 智商碾压局'));
+    bar.appendChild(el('span', null, '题库 ' + pool.length + ' 题'));
+    app.appendChild(bar);
+
+    var answeredCount = loadAnswered().length;
+    if (answeredCount > pool.length) answeredCount = pool.length;
+    var remaining = pool.length - answeredCount;
+
+    app.appendChild(el('div', 'gray', '> 每轮随机抽 ' + SIZE + ' 题，优先抽你没答过的。'));
+    app.appendChild(el('div', 'gray', '> 已答过 ' + answeredCount + ' 题，还剩 ' + remaining + ' 题没碰。'));
+    app.appendChild(el('div', 'gray', '> 当前积分 ' + OVO.getCredits() + '。一轮 10 题全对 +' + PERFECT_REWARD + ' 积分，差一题都没有。'));
+    if (remaining < SIZE) {
+      var n = el('div', 'green', '> 剩余不足 ' + SIZE + ' 题，下一轮开始时会自动重置档案，从头再来。');
+      n.style.marginTop = '14px';
+      app.appendChild(n);
+    }
+
+    var btn = el('button', 'act', '[ 开始试炼 ]');
+    btn.style.marginTop = '26px';
+    btn.onclick = startRound;
+    app.appendChild(btn);
+
+    var back = el('div', 'foot');
+    var a = el('a', null, '← 返回模块导航');
+    a.href = 'main.html';
+    back.appendChild(a);
+    app.appendChild(back);
+  }
+
+  function startRound() {
+    var r = pick();
+    state = { list: r.list, index: 0, score: 0, reset: r.reset };
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    clear();
+    var q = state.list[state.index];
+    var i = state.index;
+
+    var bar = el('div', 'bar');
+    bar.appendChild(el('span', null, '第 ' + (i + 1) + ' / ' + SIZE + ' 题'));
+    bar.appendChild(el('span', null, q.category + ' · 得分 ' + state.score));
+    app.appendChild(bar);
+
+    app.appendChild(el('div', 'q-text', q.question));
+
+    var letters = ['A', 'B', 'C', 'D'];
+    var buttons = [];
+    q.options.forEach(function (opt, k) {
+      var b = el('button', 'opt');
+      b.appendChild(el('span', 'idx', letters[k] + '.'));
+      b.appendChild(document.createTextNode(opt));
+      b.onclick = function () { choose(k); };
+      buttons.push(b);
+      app.appendChild(b);
+    });
+
+    var holder = el('div');
+    app.appendChild(holder);
+
+    function choose(k) {
+      var right = k === q.answer;
+      buttons.forEach(function (b, idx) {
+        b.disabled = true;
+        if (idx === q.answer) b.className = 'opt correct';
+        else if (idx === k) b.className = 'opt wrong';
+        else b.className = 'opt muted';
+      });
+      if (right) state.score++;
+      markAnswered(q);
+
+      var ex = el('div', 'explain');
+      ex.appendChild(el('span', 'tag', right ? '// 算你过关：' : '// 就这？正确答案是 ' + letters[q.answer] + '：'));
+      ex.appendChild(document.createTextNode(q.explanation));
+      holder.appendChild(ex);
+
+      var next = el('button', 'act', i + 1 < SIZE ? '[ 下一题 ]' : '[ 查看战绩 ]');
+      next.onclick = function () {
+        if (i + 1 < SIZE) { state.index++; renderQuestion(); }
+        else renderResult();
+      };
+      holder.appendChild(next);
+    }
+  }
+
+  function verdict(score) {
+    if (score === SIZE) return '满分。你不是来试炼的，你是来砸场子的——OVO 记下了。';
+    if (score >= 8) return '还行。至少没给人类丢脸，但别得意，运气也在里面。';
+    if (score >= 5) return '及格线边缘反复横跳。你这水平，正好够骗子和黑客练手。';
+    if (score >= 3) return '惨不忍睹。建议把刚才那些解析抄十遍，抄完记得回来。';
+    return '建议回炉重造。OVO 的数据库都快装不下你的失误了。';
+  }
+
+  function renderResult() {
+    clear();
+    var bar = el('div', 'bar');
+    bar.appendChild(el('span', null, '本轮结束'));
+    bar.appendChild(el('span', null, '题库 ' + pool.length + ' 题 · 已答 ' + loadAnswered().length));
+    app.appendChild(bar);
+
+    app.appendChild(el('div', 'score', state.score + ' / ' + SIZE));
+    app.appendChild(el('div', 'verdict', '> ' + verdict(state.score)));
+
+    var gained = state.score === SIZE ? PERFECT_REWARD : 0;
+    var total = OVO.addCredits(gained);
+    if (gained > 0) {
+      app.appendChild(el('div', 'gray', '> 10 题全对，+' + gained + ' 积分，当前积分 ' + total + '。'));
+    } else {
+      app.appendChild(el('div', 'gray', '> 对了 ' + state.score + ' 题，没满分，一分没有。当前积分 ' + total + '。'));
+    }
+
+    var again = el('button', 'act', '[ 再来一轮 ]');
+    again.onclick = startRound;
+    app.appendChild(again);
+
+    var home = el('button', 'act ghost', '[ 返回导航 ]');
+    home.onclick = function () { location.href = 'main.html'; };
+    app.appendChild(home);
+
+    var foot = el('div', 'foot');
+    foot.appendChild(el('span', 'dim', '本轮题目已记入档案，下次不会再抽到它们（除非你答穿了整个题库）。'));
+    app.appendChild(foot);
+  }
+
+  renderStart();
+})();
+</script>
+</body>
+</html>
